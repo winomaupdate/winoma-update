@@ -37,6 +37,23 @@ Inspired by [Omarchy](https://omarchy.org/)'s one-command updater. Built with Ge
 
 Download `WinomaUpdate-<version>-x64-setup.exe` (or `arm64-setup.exe` for ARM64 PCs) from [Releases](https://github.com/winomaupdate/winoma-update/releases) and run it — no admin rights or .NET SDK required.
 
+> [!NOTE]
+> **The installer isn't code-signed yet.** Windows SmartScreen may show an "unknown publisher" warning when you run it. Only download it from this repo's [Releases](https://github.com/winomaupdate/winoma-update/releases) page.
+>
+> To check your download, compare its hash with `SHA256SUMS.txt` in the release:
+>
+> ```powershell
+> Get-FileHash .\WinomaUpdate-1.0.0-x64-setup.exe
+> ```
+>
+> Or use the [GitHub CLI](https://cli.github.com) to confirm it was built from this repo:
+>
+> ```powershell
+> gh attestation verify .\WinomaUpdate-1.0.0-x64-setup.exe --repo winomaupdate/winoma-update
+> ```
+>
+> If you'd rather not run an unsigned installer, you can build from source below.
+
 During setup you can optionally enable any of three opt-in features (all off by default):
 - **Background pre-fetch (`prefetch`):** The background task runs every 4 hours, at sign-in and after sleep at low priority (skipped when Battery Saver is on); app installer downloads only happen on mains power and unmetered networks.
 - **Optional Windows preview updates (`optional_wu`):** Install monthly non-security preview updates from Windows Update instead of only listing them.
