@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>winoma-update</AssemblyName>
+    <RootNamespace>WinomaUpdate</RootNamespace>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <ExplicitVersion>$(Version)</ExplicitVersion>
+    <VersionSeries>0.1</VersionSeries>
+    <VersionPrefix>$(VersionSeries).0</VersionPrefix>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Product>Winoma Update</Product>
+    <Company>Winoma Update</Company>
+    <FileDescription>Updates Windows and winget apps in one window</FileDescription>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+    <ApplicationIcon>..\assets\icon.ico</ApplicationIcon>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- COM late binding (Windows Update) and reflection JSON rule out trimming. -->
+    <PublishTrimmed>false</PublishTrimmed>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsPackageManager.ComInterop" Version="1.29.380" />
+    <PackageReference Include="Spectre.Console" Version="0.57.2" />
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.0" />
+    <EmbeddedResource Include="..\rules.json" LogicalName="rules.json" />
+  </ItemGroup>
+  <Target Name="SetBuildVersion" BeforeTargets="GetAssemblyVersion;GenerateAssemblyInfo">
+    <Exec Command="git rev-list --count HEAD" WorkingDirectory="$(MSBuildProjectDirectory)" ConsoleToMSBuild="true" IgnoreExitCode="true" StandardOutputImportance="Low" StandardErrorImportance="Low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="GitCommitCount" />
+      <Output TaskParameter="ExitCode" PropertyName="GitCountExit" />
+    </Exec>
+    <Exec Command="git rev-parse --short=7 HEAD" WorkingDirectory="$(MSBuildProjectDirectory)" ConsoleToMSBuild="true" IgnoreExitCode="true" StandardOutputImportance="Low" StandardErrorImportance="Low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="GitShortSha" />
+    </Exec>
+    <Exec Command="git status --porcelain" WorkingDirectory="$(MSBuildProjectDirectory)" ConsoleToMSBuild="true" IgnoreExitCode="true" StandardOutputImportance="Low" StandardErrorImportance="Low" Condition="'$(ExplicitVersion)' == '' and '$(GitCountExit)' == '0'">
+      <Output TaskParameter="ConsoleOutput" ItemName="GitDirtyItem" />
+    </Exec>
+    <PropertyGroup Condition="'$(ExplicitVersion)' == '' and '$(GitCountExit)' == '0' and '$(GitCommitCount)' != ''">
+      <IsGitDirty Condition="'@(GitDirtyItem->Count())' != '0'">true</IsGitDirty>
+      <BuildPatch Condition="'$(IsGitDirty)' != 'true'">$(GitCommitCount.Trim())</BuildPatch>
+      <BuildPatch Condition="'$(IsGitDirty)' == 'true'">$([MSBuild]::Add($(GitCommitCount.Trim()), 1))</BuildPatch>
+      <Version Condition="'$(IsGitDirty)' != 'true'">$(VersionSeries).$(BuildPatch)</Version>
+      <Version Condition="'$(IsGitDirty)' == 'true'">$(VersionSeries).$(BuildPatch)-dev</Version>
+      <AssemblyVersion>$(VersionSeries).$(BuildPatch).0</AssemblyVersion>
+      <FileVersion>$(VersionSeries).$(BuildPatch).0</FileVersion>
+    </PropertyGroup>
+    <PropertyGroup>
+      <InformationalVersion>$(Version)</InformationalVersion>
+      <InformationalVersion Condition="'$(GitShortSha)' != ''">$(Version)+$(GitShortSha.Trim())</InformationalVersion>
+    </PropertyGroup>
+  </Target>
+</Project>

@@ -1,0 +1,51 @@
+{
+  // Built-in default rules for Winoma Update.
+  // This file is compiled into the program. For your own settings, which stay when it is updated, create:
+  //   %LOCALAPPDATA%\winoma-update\settings.json
+  // Every field is optional; see README.md ("Settings") or src/Model.cs (class Rule).
+  "packages": {
+    // Updated last: these may be hosting terminals or tools you are actively using.
+    "T3Tools.T3Code":             { "order": 90, "busy": ["claude", "opencode", "codex", "agy"] },
+    "Microsoft.WindowsTerminal":  { "order": 91, "busy": ["*"] },
+    "Microsoft.AppInstaller":     { "order": 99 },
+    "Microsoft.VisualStudioCode": { "busy": ["node", "python", "dotnet", "cargo", "go", "claude", "codex", "opencode", "agy"] },
+    "Google.Antigravity":         { "busy": ["node", "python", "dotnet", "cargo", "go", "claude", "codex", "opencode", "agy"] },
+    "Google.AntigravityIDE":      { "busy": ["node", "python", "dotnet", "cargo", "go", "claude", "codex", "opencode", "agy"] },
+    "Anomaly.OpenCode.Desktop":   { "busy": ["node", "python", "dotnet", "cargo", "go", "claude", "codex", "opencode", "agy"] },
+
+    // OneDrive refuses external close requests; its own setup swaps and restarts it cleanly.
+    "Microsoft.OneDrive":         { "selfClosing": true, "processes": ["OneDrive", "OneDrive.Sync.Service"] },
+    "Nextcloud.NextcloudDesktop": { "processes": ["nextcloud"] },
+
+    // Install cleanly underneath the running app and switch over on next restart.
+    "Google.Chrome.EXE":          { "keepOpen": true },
+    "Google.Chrome":              { "keepOpen": true },
+    "Mozilla.Firefox":            { "keepOpen": true },
+    "Brave.Brave":                { "keepOpen": true },
+    "Vivaldi.Vivaldi":            { "keepOpen": true },
+    "Zen-Team.Zen-Browser":       { "keepOpen": true },
+    "AutoHotkey.AutoHotkey":      { "keepOpen": true },
+
+    // Git for Windows refuses to upgrade while Git Bash or git processes are running.
+    "Git.Git":                    { "skipWhile": ["bash", "sh", "mintty", "git"] },
+
+    // Apps that manage their own updates (where winget either refuses or reports success without updating).
+    "Microsoft.Edge":             { "skip": "updates itself; winget refuses" },
+    "Logitech.GHUB":              { "skip": "updates itself; winget reports success without updating" },
+    "ElectronicArts.EADesktop":   { "skip": "updates itself; winget reports success without updating" },
+    "Anthropic.Claude":           { "skip": "updates itself" }
+  },
+  // Command-line tools that winget does not manage and that have an update command of their own. Used only when "exe" exists.
+  "tools": {
+    "Claude Code":                { "exe": "%USERPROFILE%\\.local\\bin\\claude.exe" },
+    "Antigravity CLI":            { "exe": "%LOCALAPPDATA%\\agy\\bin\\agy.exe" },
+    "OpenCode":                   { "exe": "%USERPROFILE%\\.opencode\\bin\\opencode.exe", "update": ["upgrade"] },
+    // From OpenAI's own installer, or npm, where "codex update" would install it again on every run. A copy from winget is updated with the winget packages.
+    "Codex":                      { "exe": "%LOCALAPPDATA%\\Programs\\OpenAI\\Codex\\bin\\codex.exe" },
+    "Codex (npm)":                { "exe": "%APPDATA%\\npm\\codex.cmd", "updater": "npm.cmd", "latest": ["view", "@openai/codex", "version", "--no-update-notifier"], "update": ["install", "-g", "@openai/codex@latest"] }
+  },
+  "hosts": {
+    // Example (put your own in %LOCALAPPDATA%\winoma-update\settings.json):
+    // "*": { "drivers": true }
+  }
+}
