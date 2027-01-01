@@ -33,9 +33,21 @@ Inspired by [Omarchy](https://omarchy.org/)'s one-command updater. Built with Ge
 
 ## Installation
 
-### Download the installer (recommended)
+### Install with `winget` (recommended)
 
-Download `WinomaUpdate-<version>-x64-setup.exe` (or `arm64-setup.exe` for ARM64 PCs) from [Releases](https://github.com/winomaupdate/winoma-update/releases) and run it — no admin rights or .NET SDK required.
+```powershell
+winget install WinomaUpdate.WinomaUpdate
+```
+
+Installs per-user for `x64` or `ARM64` with all optional features off by default — no admin rights or .NET SDK required. Add `--interactive` to choose optional features in the setup wizard instead:
+
+```powershell
+winget install WinomaUpdate.WinomaUpdate --interactive
+```
+
+### Download the installer
+
+Alternatively, download `WinomaUpdate-<version>-x64-setup.exe` (or `arm64-setup.exe` for ARM64 PCs) from [Releases](https://github.com/winomaupdate/winoma-update/releases) and run it — no admin rights or .NET SDK required.
 
 > [!NOTE]
 > **The installer isn't code-signed yet.** Windows SmartScreen may show an "unknown publisher" warning when you run it. Only download it from this repo's [Releases](https://github.com/winomaupdate/winoma-update/releases) page.
@@ -96,8 +108,8 @@ dotnet publish src/WinomaUpdate.csproj -c Release -r win-x64 -o publish/win-x64
 
 ### Updating or uninstalling
 
-- **Update Winoma Update:** Run the latest installer from [Releases](https://github.com/winomaupdate/winoma-update/releases). Your own `settings.json` in `%LOCALAPPDATA%\winoma-update` is kept.
-- **Uninstall completely:** Uninstall **Winoma Update** from **Windows Settings → Apps → Installed apps**, or run silently from the command line:
+- **Update Winoma Update:** Run `winget upgrade WinomaUpdate.WinomaUpdate`, or run the latest installer from [Releases](https://github.com/winomaupdate/winoma-update/releases). Your own `settings.json` in `%LOCALAPPDATA%\winoma-update` is kept.
+- **Uninstall completely:** Run `winget uninstall WinomaUpdate.WinomaUpdate`, uninstall **Winoma Update** from **Windows Settings → Apps → Installed apps**, or run silently from the command line:
   ```powershell
   "%LOCALAPPDATA%\Programs\winoma-update\unins000.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
   ```
